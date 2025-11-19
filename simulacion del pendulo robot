@@ -1,0 +1,59 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+# Definimos parámetros del sistema
+Ir = 0.16
+b = 0.14
+m = 5
+g = 9.81
+lc = 0.01
+tau = 0  # Par del motor (simulación sin entrada)
+
+# Coeficientes del sistema
+k1 = b / Ir
+k2 = (m * g * lc) / Ir
+k_tau = 1 / Ir
+
+# Ecuaciones del sistema
+def pendulo_robot(t, x):
+    x1, x2 = x
+    dx1dt = x2
+    dx2dt = -k2 * x1 - k1 * x2 + k_tau * tau
+    return [dx1dt, dx2dt]
+
+# Condiciones iniciales
+x0 = [0.1, 0]
+
+# Tiempo de simulación
+t_span = (0, 10)
+t_eval = np.linspace(t_span[0], t_span[1], 1000)
+
+# Resolver ODE
+sol = solve_ivp(pendulo_robot, t_span, x0, t_eval=t_eval)
+
+# Gráficas
+plt.figure(figsize=(12, 6))
+
+# Posición angular (x1)
+plt.subplot(2, 1, 1)
+plt.plot(sol.t, sol.y[0], label='θ (posición angular)', color='blue')
+plt.ylabel('Ángulo [rad]')
+plt.grid(True)
+plt.legend()
+
+# Velocidad angular (x2)
+plt.subplot(2, 1, 2)
+plt.plot(sol.t, sol.y[1], label='ω (velocidad angular)', color='red')
+plt.xlabel('Tiempo [s]')
+plt.ylabel('Velocidad [rad/s]')
+plt.grid(True)
+plt.legend()
+
+plt.suptitle('Simulación del Péndulo-Robot (posición y velocidad angular)')
+plt.tight_layout()
+# Guardar la figura en un archivo para entornos sin servidor X
+output_path = "simulacion_pendulo_robot.png"
+plt.savefig(output_path)
+print(f"Figura guardada en: {output_path}")
+plt.show()
